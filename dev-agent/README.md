@@ -43,6 +43,8 @@ flowchart TD
 
 ## Quick start
 
+This template requires MindRoom `v2026.12.71` or later for `code_mode`, `defer: code_mode`, and the unified action-based tool APIs.
+
 The commands below use MindRoom's auto-detected config. For a non-default config file, pass `--path <config-path>` with the same path to every `mindroom` command below.
 
 1. **Copy the workspace** from the repository root into `<storage-path>/agents/dev/workspace` under your active MindRoom storage directory. The example uses the default storage path; adjust `WORKSPACE` as needed. The copy fails safely if the workspace already exists.
@@ -64,7 +66,7 @@ The commands below use MindRoom's auto-detected config. For a non-default config
 
    If the plugins are already installed, run `mindroom plugins update pull-request-plugin` and `mindroom plugins update thread-worktree-plugin` instead of reinstalling them.
 
-3. **Wire it up:** merge `agents.dev` from [`config.yaml`](config.yaml) into the same MindRoom config, keeping the `plugins:` entries from installation. Set `access.users` to your Matrix user ID and adjust `model` and `rooms`. Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`, then run `mindroom config validate`.
+3. **Wire it up:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`config.yaml`](config.yaml) into your MindRoom `config.yaml`. Set `access.users` to your Matrix user ID and adjust `model` and `rooms`. Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`, then run `mindroom config validate`.
 
 <details>
 <summary><b>Key behaviors built into AGENTS.md</b></summary>

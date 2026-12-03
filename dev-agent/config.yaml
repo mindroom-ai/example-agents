@@ -1,9 +1,12 @@
 # Sample MindRoom configuration for DevAgent.
+# Requires MindRoom v2026.12.71 or later for code_mode, defer: code_mode,
+# and the unified action-based tool APIs.
 # Install the plugins below first:
 #   mindroom plugins install pull-request-plugin
 #   mindroom plugins install thread-worktree-plugin
-# Merge `agents.dev` into your MindRoom config, keeping the `plugins:` entries
-# from installation. Customize the settings and run `mindroom config validate`.
+# The installer prints a snippet; it does not edit your config.
+# Merge both `plugins:` and `agents.dev` below into your MindRoom `config.yaml`.
+# Customize the settings and run `mindroom config validate`.
 # For a non-default config, pass the same `--path <config-path>` to each command.
 
 plugins:
@@ -53,9 +56,11 @@ agents:
       users:
         - "@you:example.org"
 
-    # By default, put worktrees at worktrees/<repo>-<topic> inside the workspace.
-    # thread_worktree(action="use") requires a workspace-relative path unless
-    # file access is unrestricted. Enable this for paths outside the workspace.
+    # By default, thread_worktree(action="use") requires a worktree inside the
+    # workspace. Use a relative path like worktrees/<repo>-<topic> or an absolute
+    # path inside the workspace. Paths outside require file_access: unrestricted.
+    # MindRoom's primary process must be able to see the directory, even if the
+    # shell runs in a worker.
     # file_access: unrestricted
 
     # Optional: isolate shell/coding inside a MindRoom sandbox worker.
@@ -79,8 +84,6 @@ agents:
       - code_mode
       - matrix_message
 
-      # Requires a MindRoom release with Code Mode deferral support.
-      # On older releases, use `defer: true` instead.
       # `defer: code_mode` keeps heavy/batch tool schemas out of standard
       # requests and tool search. Discover/call them via code_mode or
       # `mindroom-agent python` in the shell.

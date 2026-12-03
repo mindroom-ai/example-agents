@@ -23,7 +23,7 @@ Use native `run_subagent` and `continue_subagent`; default to `minimal: true` (u
 
 - Plan/design: `<planner-model>`; consult a second family via `consulting-cross-model`.
 - Implement/fix: delegate essentially all code and `stopping-runaway-prs` work to `<implementer-model>` rather than editing inline.
-- Review: `<pregate-reviewer>` → `<reviewer-a>` + `<reviewer-b>` (Stage 1 is a fresh pre-gate; Stage 2 uses two distinct model families, never the implementer's model reviewing alone).
+- Review: `<pregate-reviewer>` → `<reviewer-a>` + `<reviewer-b>` (Stage 1 is a fresh pre-gate; Stage 2 uses two distinct model families, neither being the implementer's model).
 - Fast: `<fast-model>` for exploration and simple lookups only, never implementation or review.
 
 **Staged workflow (in order):**
