@@ -16,7 +16,7 @@ plugins:
 agents:
   dev:
     display_name: DevAgent
-    role: "Development agent for <project>, working by the baspowers skills."
+    role: "Development agent for <project-name>, working by the baspowers skills."
     model: default  # Key from top-level `models:`
     # cheap_model: fast  # Optional cheaper model alias used by cold_cache
     rooms:
@@ -29,8 +29,11 @@ agents:
       - AGENTS.md
 
     # Preloads MEMORY.md; search memory/**/*.md via memory(action="search", ...).
-    # Keyword search is the default. For semantic search set the agent's
-    # `memory_search: { mode: semantic }` and configure top-level `memory.embedder`.
+    # Inherits top-level `memory.search.mode`: the schema defaults to `keyword`,
+    # while `mindroom config init` enables `semantic`. Override on the agent with
+    # `memory_search: { mode: keyword }` for immediate search of file edits, or
+    # `memory_search: { mode: semantic }` with a top-level `memory.embedder`.
+    # In semantic mode, read threads-YYYY-MM.md directly for current status.
     memory_backend: file
 
     # Allow spawning fresh copies of itself via run_subagent / continue_subagent

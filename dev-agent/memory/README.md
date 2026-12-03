@@ -2,7 +2,9 @@
 
 With `memory_backend: file`, matching snippets from `memory/` can be recalled automatically on standard turns or searched explicitly with `memory(action="search", query=...)`. The workspace root's `MEMORY.md` is preloaded on standard turns, up to the configured limit.
 
-Search uses keyword matching by default and sees direct file edits immediately. To enable semantic search (including through `search_knowledge_base`), set `memory_search: { mode: semantic }` on the agent and configure top-level `memory.embedder` in MindRoom's `config.yaml`. In semantic mode, read `threads-YYYY-MM.md` directly for current status; direct edits aren't reflected until the semantic index refreshes.
+Unless overridden, `agents.dev` inherits top-level `memory.search.mode`. The schema default is `keyword`, but `mindroom config init` enables `semantic`. Set `memory_search: { mode: keyword }` on the agent to make file edits searchable immediately. To enable semantic search (including through `search_knowledge_base`), set `memory_search: { mode: semantic }` on the agent and configure top-level `memory.embedder`.
+
+In semantic mode, read `threads-YYYY-MM.md` directly for up-to-the-minute status; direct edits aren't reflected until the semantic index refreshes.
 
 Keeping volatile state here instead of `MEMORY.md` avoids invalidating prompt caches across parallel threads.
 

@@ -66,7 +66,11 @@ The commands below use MindRoom's auto-detected config. For a non-default config
 
    If the plugins are already installed, run `mindroom plugins update pull-request-plugin` and `mindroom plugins update thread-worktree-plugin` instead of reinstalling them.
 
-3. **Wire it up:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`config.yaml`](config.yaml) into your MindRoom `config.yaml`. Set `access.users` to your Matrix user ID and adjust `model` and `rooms`. Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`, then run `mindroom config validate`.
+3. **Wire it up:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`config.yaml`](config.yaml) into your MindRoom `config.yaml`. Set `access.users` to your Matrix user ID, adjust `model` and `rooms`, and replace `<project-name>` in `role`.
+
+   Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`. Map every model role in `AGENTS.md` (`<planner-model>`, `<implementer-model>`, `<pregate-reviewer>`, `<reviewer-a>`, `<reviewer-b>`, `<fast-model>`) to an alias defined under top-level `models:`; otherwise delegation fails with unknown-model errors. Pick Stage 2 reviewers from two distinct model families, neither using the implementer's model.
+
+   Run `mindroom config validate`.
 
 <details>
 <summary><b>Key behaviors built into AGENTS.md</b></summary>

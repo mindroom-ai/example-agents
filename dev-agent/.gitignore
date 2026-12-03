@@ -7,6 +7,9 @@ memory/**/*.md
 !memory/README.md
 !memory/.gitkeep
 
+# Local linked worktrees must not be staged as gitlinks.
+/worktrees/
+
 # MindRoom workspace runtime state.
 .mindroom/
 skills/.usage.json

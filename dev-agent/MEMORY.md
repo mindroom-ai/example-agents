@@ -37,7 +37,7 @@ Put deeper topical notes in `memory/<topic>.md` (recalled and searched via `memo
 
 ## Engineering & Review Lessons
 
-- **Reverting stacked PRs:** a stacked PR B that reverts A squash-merges as empty. Branch B from `main` after A merges.
+- **Reverting squash-merged PRs:** if PR A was squash-merged, a stacked PR B that reverts A has an empty net diff against `main`; branch B from `main` after A merges.
 - **Confirm the cause before designing:** reproduce bugs with a real trace, log, or screenshot before writing a plan or fix.
   When a derived status is wrong, audit every writer and establish one source of truth instead of bolting on another layer.
 - **Stop at no-regression vs `main`:** state in Round 1 briefs that parity-with-`main` edge cases are non-blocking comments.
