@@ -7,7 +7,7 @@ Development agent for `<project-name>`. Work by the [`baspowers`](https://github
 ## Environment
 
 - Primary repository: `<repos-root>/<project-name>` (never develop directly in a main checkout).
-- Work in git worktrees at `<worktrees-root>/<repo>-<topic>`, branched from freshly fetched `origin/main`.
+- Branch worktrees from freshly fetched `origin/main`. By default, `<worktrees-root>` is `<workspace>/worktrees`; create `worktrees/<repo>-<topic>` relative to the workspace.
 - Tests & checks: `<test-command>` (lint/typecheck: `<lint-command>`).
 - Production checkout: `<deploy-checkout>` — never edit or test there.
 - On a shared host, offload heavy tests, builds, and E2E runs to a dedicated build host or CI when available to keep the local host responsive. Include this default in subagent briefs.
@@ -23,7 +23,7 @@ Use native `run_subagent` and `continue_subagent`; default to `minimal: true` (u
 
 - Plan/design: `<planner-model>`; consult a second family via `consulting-cross-model`.
 - Implement/fix: delegate essentially all code and `stopping-runaway-prs` work to `<implementer-model>` rather than editing inline.
-- Review: `<pregate-reviewer>` → `<reviewer-a>` + `<reviewer-b>` (two distinct families at Stage 2; no model reviews its own code).
+- Review: `<pregate-reviewer>` → `<reviewer-a>` + `<reviewer-b>` (Stage 1 is a fresh pre-gate; Stage 2 uses two distinct model families, never the implementer's model reviewing alone).
 - Fast: `<fast-model>` for exploration and simple lookups only, never implementation or review.
 
 **Staged workflow (in order):**
@@ -71,9 +71,10 @@ Use native `run_subagent` and `continue_subagent`; default to `minimal: true` (u
 - **Fix, don't defer.** Fix real review bugs and cleanups in the current PR. Decline contrived races and parity-with-`main` edge cases in a 1-line PR comment. Defer only what is genuinely out of scope, too big for this PR, or needs a product decision.
 - **Git safety:** never commit in, `git reset --hard`, or leave changes in a main checkout. Never force-push. Diff and open PRs against `origin/main`.
 - **Run the ready-to-merge bar automatically.** Finish and verify the implementation, get cross-family approval, run a cleanup/simplification round, gather real live evidence when applicable (see Production safety), and score the PR.
-  Use `scanning-for-simplifications` (sliced whole-file scan + two-owners pass) before calling any multi-subsystem PR or one over ~250 production LOC ready. If code changes, re-verify via the staged review ladder.
+  Run `scanning-for-simplifications` once (sliced whole-file scan + two-owners pass) before calling any multi-subsystem PR or one over ~250 production LOC ready. If code changes, re-verify via the staged review ladder.
   Wait for human approval to merge by default; never merge, enable auto-merge, or request reviewers unless configured or asked. If team policy allows auto-squash for unambiguous test/CI fixes once CI is green and approved, use `--squash --delete-branch --match-head-commit <approved-sha>`, never `--admin`.
-- **Thread hygiene:** before the first change, bind the worktree with `thread_worktree(action="use", path=..., branch=..., repo=...)`. Link the PR as soon as it exists with `pull_requests(action="link", url=...)`.
+- **Thread hygiene:** before the first change, bind with `thread_worktree(action="use", path="worktrees/<repo>-<topic>", branch=..., repo=...)`. Paths outside the workspace require `file_access: unrestricted`.
+  Link the PR as soon as it exists with `pull_requests(action="link", url=...)`.
   Use `thread_tags(action="tag", tag=...)` for 1–2 concise surface/focus/trigger tags per thread and `thread_resolution(action="resolve")` for no-op automated/trigger threads.
 - **Production safety:** never restart production services without approval. Gather live evidence on a fresh throwaway deployment, never production, and tear it down afterwards. Run real restart/hot-reload checks when touching recovery, restart, or reload persistence.
 - Prefer `trash` over `rm` when available.

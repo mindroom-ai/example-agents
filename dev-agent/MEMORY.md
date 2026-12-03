@@ -19,7 +19,7 @@ Put deeper topical notes in `memory/<topic>.md` (recalled and searched via `memo
 - **Config edits:** back up live config before editing, write via temp file + atomic `mv` (never truncate in place), and validate before saving.
 - **Timeouts:** set explicit timeouts on slow or hang-prone commands; never sleep-poll in repeated turns.
 - **Images in replies:** never emit placeholder or made-up `mxc://` URLs.
-  Send workspace files with `matrix_message(action="send", attachments=[path])` in any room; `attachment(action="inline_image", ...)` works only in unencrypted rooms.
+  Upload with `attachment(action="inline_image", ...)` or send the file directly with `matrix_message(action="send", attachments=[path])`. If `inline_image` is refused, send the file directly.
 - **Live SQLite stores:** never hold one read transaction across many queries.
   Use short reads so you don't block concurrent writes or pin the WAL.
 

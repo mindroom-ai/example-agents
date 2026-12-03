@@ -2,8 +2,9 @@
 # Install the plugins below first:
 #   mindroom plugins install pull-request-plugin
 #   mindroom plugins install thread-worktree-plugin
-# Then merge `plugins:` and `agents:` into your MindRoom `config.yaml` and
-# replace `<placeholders>` with your own models, rooms, and Matrix user IDs.
+# Merge `agents.dev` into your MindRoom config, keeping the `plugins:` entries
+# from installation. Customize the settings and run `mindroom config validate`.
+# For a non-default config, pass the same `--path <config-path>` to each command.
 
 plugins:
   - path: plugins/pull-request-plugin      # https://github.com/mindroom-ai/pull-request-plugin
@@ -14,7 +15,7 @@ agents:
     display_name: DevAgent
     role: "Development agent for <project>, working by the baspowers skills."
     model: default  # Key from top-level `models:`
-    # cheap_model: fast  # Optional cheaper model for auxiliary tasks
+    # cheap_model: fast  # Optional cheaper model alias used by cold_cache
     rooms:
       - dev
     thread_mode: thread
@@ -52,7 +53,9 @@ agents:
       users:
         - "@you:example.org"
 
-    # Uncomment if the agent works on repositories outside its workspace directory.
+    # By default, put worktrees at worktrees/<repo>-<topic> inside the workspace.
+    # thread_worktree(action="use") requires a workspace-relative path unless
+    # file access is unrestricted. Enable this for paths outside the workspace.
     # file_access: unrestricted
 
     # Optional: isolate shell/coding inside a MindRoom sandbox worker.
@@ -76,15 +79,19 @@ agents:
       - code_mode
       - matrix_message
 
+      # Requires a MindRoom release with Code Mode deferral support.
+      # On older releases, use `defer: true` instead.
       # `defer: code_mode` keeps heavy/batch tool schemas out of standard
-      # requests and tool_search. Discover/call them via code_mode or
+      # requests and tool search. Discover/call them via code_mode or
       # `mindroom-agent python` in the shell.
       - browser: { defer: code_mode }
       - website: { defer: code_mode }
       # - serper: { defer: code_mode }
       # - matrix_api: { defer: code_mode }
 
-      # `defer: true` loads tools only when discovered via tool_search.
+      # `defer: true` keeps schemas out of prompts until discovered via
+      # provider-native tool search on supported Claude/GPT routes or
+      # MindRoom's tool_search on other models.
       - todo:
           defer: true
       - memory:

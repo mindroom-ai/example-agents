@@ -10,7 +10,7 @@ MindRoom automatically loads every valid skill directory under `<workspace>/skil
 - **Review and verify:** `requesting-code-review`, `stopping-runaway-prs`, `scanning-for-simplifications`, `verification-before-completion`, `scoring-pull-requests`
 - **Manage PRs:** `orchestrating-pr-programs`, `triaging-pr-backlogs`, `merging-when-approved`
 
-Copy the `baspowers` skill directories into this folder as **real directories** (MindRoom does not follow symlinks inside `skills/`):
+Copy the `baspowers` skills as **real directories** (MindRoom does not follow symlinks inside `skills/`). Set `WORKSPACE` to `<storage-path>/agents/dev/workspace` under your active MindRoom storage directory; the example uses the default path.
 
 ```bash
 WORKSPACE=~/.mindroom/mindroom_data/agents/dev/workspace

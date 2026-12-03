@@ -15,7 +15,7 @@ Public, sanitized example agent workspaces for [MindRoom](https://github.com/min
 - **One preloaded context file:** only `AGENTS.md` and a short `<200`-line `MEMORY.md` load on standard turns.
 - **Composable skills on demand:** built around [`baspowers`](https://github.com/basnijholt/baspowers) (`using-baspowers` loads the right workflow per task).
 - **Staged review and cleanup:** native `run_subagent` handles implementation, a pre-gate, and independent review by two model families. A simplification scan checks larger PRs before scoring.
-- **Three-tier tool loading:** keep core tools eager, discover deferred tools with `tool_search`, and run heavy tools with `code_mode` (`defer: code_mode`).
+- **Three-tier tool loading:** keep core tools eager and run heavy tools through `code_mode` (`defer: code_mode`). With `defer: true`, tool schemas stay out of prompts until discovered via provider-native tool search on supported Claude/GPT routes or MindRoom's `tool_search` on other models.
 
 ## Agents
 
@@ -51,7 +51,9 @@ dev-agent/
 
 ## Quick start
 
-1. **Copy the workspace** from the repository root into a new MindRoom agent directory (fails safely if `$WORKSPACE` already exists; keeps `.gitignore`, drops the config snippet):
+The commands below use MindRoom's auto-detected config. For a non-default config file, pass `--path <config-path>` with the same path to every `mindroom` command below.
+
+1. **Copy the workspace** from the repository root into `<storage-path>/agents/dev/workspace` under your active MindRoom storage directory. The example uses the default storage path; adjust `WORKSPACE` as needed. The copy fails safely if the workspace already exists.
 
    ```bash
    WORKSPACE=~/.mindroom/mindroom_data/agents/dev/workspace
@@ -68,9 +70,9 @@ dev-agent/
    mindroom plugins install thread-worktree-plugin
    ```
 
-3. **Enable the agent:** merge `plugins:` and `agents:` from [`dev-agent/config.yaml`](dev-agent/config.yaml) into your MindRoom `config.yaml` (updating `access.users` with your Matrix user ID, plus `model` and `rooms`), then replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`.
+   If the plugins are already installed, run `mindroom plugins update pull-request-plugin` and `mindroom plugins update thread-worktree-plugin` instead of reinstalling them.
 
-   Validate with `mindroom config validate --path <config-path>`. Use current plugin versions; legacy copies that import Agno are incompatible.
+3. **Enable the agent:** merge `agents.dev` from [`dev-agent/config.yaml`](dev-agent/config.yaml) into the same MindRoom config, keeping the `plugins:` entries from installation. Set `access.users` to your Matrix user ID and adjust `model` and `rooms`. Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`, then run `mindroom config validate`.
 
 > [!TIP]
 > Prefer manual approval gates at each workflow stage? Install [obra/superpowers](https://github.com/obra/superpowers) instead, update the opening line of `AGENTS.md`, and remove or replace the `baspowers`-only skill references (`consulting-cross-model`, `stopping-runaway-prs`, `scanning-for-simplifications`, `scoring-pull-requests`).

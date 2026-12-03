@@ -12,20 +12,21 @@
 A MindRoom development agent modeled after MindRoom's live `DevAgent` — driven by [`baspowers`](https://github.com/basnijholt/baspowers) skills, staged cross-model reviews, three-tier tool loading, and cache-stable file memory.
 
 ```mermaid
-flowchart LR
-    T["Task"] --> B["Load using-baspowers"]
-    B --> W["Git worktree"]
-    W --> I["Implement"]
-    I --> P["Stage 1 pre-gate"]
-    P -->|Changes requested| I
+flowchart TD
+    I["Worktree & implement<br/>(using-baspowers)"] --> P["Stage 1 pre-gate"]
     P -->|Approved| R["Stage 2 cross-family review<br/>(two families in parallel)"]
-    R --> F["Triage & fix<br/>(cap: 3 rounds)"]
-    F -->|Fixes made| V["Sequential post-fix verification"]
+    P -->|Changes requested| F["Triage & fix"]
+    R -->|Changes requested| F
+    F -->|Stage 1 fixes| P
+    F -->|Stage 2 fixes| V["Sequential post-fix verification"]
     V -->|Changes requested| F
-    F -->|Approved without fixes| C["Cleanup scan & live check"]
+    F -->|Cap reached| X["Stop & simplify<br/>(2 consecutive rounds with new Majors<br/>or 3 rounds total)"]
+    R -->|Approved| C["Cleanup scan (once, when required)"]
     V -->|Approved| C
-    C -->|Cleanup changes code| V
-    C -->|Checks pass| S["Score PR & report ready"]
+    C -->|Code changed| K["Re-verify via the staged ladder"]
+    C -->|No code changes| L["Final live verification (when applicable)"]
+    K -->|Approved| L
+    L -->|Checks pass| S["Score PR & report ready"]
 ```
 
 ## What's inside
@@ -42,7 +43,9 @@ flowchart LR
 
 ## Quick start
 
-1. **Copy the workspace** from the repository root into a new MindRoom agent directory (fails safely if `$WORKSPACE` already exists; keeps `.gitignore`, drops the config snippet):
+The commands below use MindRoom's auto-detected config. For a non-default config file, pass `--path <config-path>` with the same path to every `mindroom` command below.
+
+1. **Copy the workspace** from the repository root into `<storage-path>/agents/dev/workspace` under your active MindRoom storage directory. The example uses the default storage path; adjust `WORKSPACE` as needed. The copy fails safely if the workspace already exists.
 
    ```bash
    WORKSPACE=~/.mindroom/mindroom_data/agents/dev/workspace
@@ -59,9 +62,9 @@ flowchart LR
    mindroom plugins install thread-worktree-plugin
    ```
 
-3. **Wire it up:** merge `plugins:` and `agents:` from [`config.yaml`](config.yaml) into your MindRoom `config.yaml` (updating `access.users` with your Matrix user ID, plus `model` and `rooms`), then customize `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`.
+   If the plugins are already installed, run `mindroom plugins update pull-request-plugin` and `mindroom plugins update thread-worktree-plugin` instead of reinstalling them.
 
-   Validate with `mindroom config validate --path <config-path>`. Use current plugin versions; legacy copies that import Agno are incompatible.
+3. **Wire it up:** merge `agents.dev` from [`config.yaml`](config.yaml) into the same MindRoom config, keeping the `plugins:` entries from installation. Set `access.users` to your Matrix user ID and adjust `model` and `rooms`. Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`, then run `mindroom config validate`.
 
 <details>
 <summary><b>Key behaviors built into AGENTS.md</b></summary>
@@ -70,7 +73,7 @@ flowchart LR
 - **Staged review:** a fresh pre-gate must approve the full diff before two independent model families review in parallel. After fixes, continue the original reviewers first, then run the required blind full-diff checks (pre-gate, then second family).
 - **Anti-bloat triage & cap:** distinguishes real bugs/regressions from contrived edge cases (declined in a 1-line PR note), and triggers `stopping-runaway-prs` after 2 consecutive rounds with new Majors or 3 rounds total.
 - **Cleanup and ready checks:** run `scanning-for-simplifications` for larger or multi-subsystem PRs, gather throwaway live evidence when applicable, and report a mobile-friendly PR scorecard before calling the PR ready.
-- **Three-tier tools:** keeps `shell`, `coding`, `code_mode`, and `matrix_message` eager; puts `browser` and `website` behind `defer: code_mode`; and makes tools such as `triggers`, `memory`, and thread helpers discoverable with `defer: true` via `tool_search`.
+- **Three-tier tools:** keeps `shell`, `coding`, `code_mode`, and `matrix_message` eager and puts `browser` and `website` behind `defer: code_mode`. With `defer: true`, schemas for `triggers`, `memory`, and thread helpers stay out of prompts until discovered via provider-native tool search on supported Claude/GPT routes or MindRoom's `tool_search` on other models.
 - **Proactive context compaction:** call `compact_context` at milestones, around cache expiry, or when large tool outputs can be summarized. Skip it when recent history is light.
 - **Cache-friendly memory:** thread status notes go into `memory/threads-YYYY-MM.md` instead of churning `MEMORY.md`, keeping prompt caches warm across parallel threads.
 
