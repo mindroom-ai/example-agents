@@ -44,6 +44,8 @@ This file is **not** preloaded every turn. Read it with `read_file` when working
 ## Verification Model
 
 - **Unit & integration tests:** run in the worktree before opening or updating a PR.
-- **Live / end-to-end tests:** run against a fresh, throwaway deployment built from the worktree (never production) and tear it down afterwards.
+- **Live / end-to-end tests:** when applicable, verify on a fresh, throwaway deployment built from the worktree (never production) and tear it down afterwards. Run real restart/hot-reload checks when touching recovery, restart, or reload persistence.
 - **UI changes:** capture before/after screenshots with invented placeholder data and inspect them before opening a PR.
-- **Cross-model review:** two independent model families review the full diff against `origin/main`; PR is scored with `scoring-pull-requests` before reporting ready.
+- **Staged review:** a fresh pre-gate must approve the full diff against `origin/main` before two independent model families review it in parallel. After fixes, continue the original reviewers first; then run the required blind pre-gate and second-family checks in order.
+- **Simplification:** run `scanning-for-simplifications` (sliced whole-file scan + two-owners pass) before calling a multi-subsystem PR or one over ~250 production LOC ready. Re-run the staged verification ladder if code changes.
+- **Ready to merge:** verify that approvals and evidence cover the final head, and report a mobile-friendly scorecard from `scoring-pull-requests`. Wait for human merge approval by default.

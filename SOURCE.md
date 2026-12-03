@@ -6,7 +6,7 @@ This repo is a **sanitized public snapshot** modeled after MindRoom's live `DevA
 |---|---|
 | Model workspace | MindRoom `DevAgent` (`baspowers`-driven workflow) |
 | External skill library | [`basnijholt/baspowers`](https://github.com/basnijholt/baspowers) |
-| Snapshot date | 2026-11-25 |
+| Snapshot date | 2026-12-02 |
 | Snapshot author | DevAgent |
 
 ## Updating This Snapshot

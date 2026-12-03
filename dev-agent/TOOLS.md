@@ -11,9 +11,10 @@ This file is **not** preloaded every turn. Keep it short and practical: where ex
 
 ## Browser & Screenshot Automation
 
-- **Built-in tool:** MindRoom `browser` tool (deferred — discover via `tool_search` when needed).
+- **Built-in tool:** `browser` uses `defer: code_mode`. Discover and call it via `code_mode` or `mindroom-agent python` in the shell, not `tool_search`.
 - **CLI / E2E runner (optional):** `<playwright-or-chromium-command>`
 - **Use case:** live-test verification, UI regression checks, and placeholder-data PR screenshots.
+- **Native media inspection:** register screenshots or videos with `attachment(action="register", path=...)`, then inspect with `attachment(action="get", attachment_id=..., view=True)`. Downscale files over 20 MiB.
 
 ## System & Infrastructure Config
 

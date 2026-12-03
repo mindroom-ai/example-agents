@@ -7,6 +7,8 @@ memory/**/*.md
 !memory/README.md
 !memory/.gitkeep
 
+# Do not ignore worktrees/: that hides worktree files from find_files when the workspace is inside a Git repo.
+
 # MindRoom workspace runtime state.
 .mindroom/
 skills/.usage.json
