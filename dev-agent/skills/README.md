@@ -4,7 +4,11 @@ MindRoom automatically loads every valid skill directory under `<workspace>/skil
 
 ## Installing `baspowers`
 
-`dev-agent/AGENTS.md` is built around the [`baspowers`](https://github.com/basnijholt/baspowers) skill library (`using-baspowers`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `subagent-driven-development`, `requesting-code-review`, `stopping-runaway-prs`, `scoring-pull-requests`, `verification-before-completion`, and others).
+`dev-agent/AGENTS.md` is built around the [`baspowers`](https://github.com/basnijholt/baspowers) skill library, including:
+
+- **Plan and implement:** `using-baspowers`, `brainstorming`, `consulting-cross-model`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `subagent-driven-development`
+- **Review and verify:** `requesting-code-review`, `stopping-runaway-prs`, `scanning-for-simplifications`, `verification-before-completion`, `scoring-pull-requests`
+- **Manage PRs:** `orchestrating-pr-programs`, `triaging-pr-backlogs`, `merging-when-approved`
 
 Copy the `baspowers` skill directories into this folder as **real directories** (MindRoom does not follow symlinks inside `skills/`):
 
@@ -16,7 +20,7 @@ TMP=$(mktemp -d) && git clone --depth 1 https://github.com/basnijholt/baspowers 
 
 To update later, run the same command again.
 
-> If you prefer manual approval gates between every stage instead of autonomous progression, you can install [obra/superpowers](https://github.com/obra/superpowers) instead — update the opening line of `AGENTS.md` and remove or replace the `baspowers`-only skill references (`consulting-cross-model`, `stopping-runaway-prs`, `scoring-pull-requests`).
+> If you prefer manual approval gates between every stage instead of autonomous progression, you can install [obra/superpowers](https://github.com/obra/superpowers) instead — update the opening line of `AGENTS.md` and remove or replace the `baspowers`-only skill references (`consulting-cross-model`, `stopping-runaway-prs`, `scanning-for-simplifications`, `scoring-pull-requests`).
 
 ## Adding Project-Specific Skills
 

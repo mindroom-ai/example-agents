@@ -13,7 +13,8 @@ agents:
   dev:
     display_name: DevAgent
     role: "Development agent for <project>, working by the baspowers skills."
-    model: default  # Key from top-level `models:` (e.g. opus, sonnet, gpt, gemini)
+    model: default  # Key from top-level `models:`
+    # cheap_model: fast  # Optional cheaper model for auxiliary tasks
     rooms:
       - dev
     thread_mode: thread
@@ -23,9 +24,9 @@ agents:
     context_files:
       - AGENTS.md
 
-    # Preloads MEMORY.md and searches memory/**/*.md on demand via `memory`
-    # (keyword search by default; add `memory_search: { mode: semantic }` and a
-    # configured embedder to enable vector / search_knowledge_base retrieval).
+    # Preloads MEMORY.md; search memory/**/*.md via memory(action="search", ...).
+    # Keyword search is the default. For semantic search set the agent's
+    # `memory_search: { mode: semantic }` and configure top-level `memory.embedder`.
     memory_backend: file
 
     # Allow spawning fresh copies of itself via run_subagent / continue_subagent
@@ -68,22 +69,31 @@ agents:
     # listed here. Add names below only for bundled, plugin, or ~/.mindroom/skills/.
     skills: []
 
-    # Keep high-frequency tools loaded; defer the rest to keep the prompt small.
     tools:
+      # Eager: always loaded.
       - shell
       - coding
+      - code_mode
       - matrix_message
+
+      # `defer: code_mode` keeps heavy/batch tool schemas out of standard
+      # requests and tool_search. Discover/call them via code_mode or
+      # `mindroom-agent python` in the shell.
+      - browser: { defer: code_mode }
+      - website: { defer: code_mode }
+      # - serper: { defer: code_mode }
+      # - matrix_api: { defer: code_mode }
+
+      # `defer: true` loads tools only when discovered via tool_search.
       - todo:
           defer: true
       - memory:
-          defer: true
-      - browser:
           defer: true
       - scheduler:
           defer: true
       - workflow:
           defer: true
-      - website:
+      - triggers:
           defer: true
       - matrix_room:
           defer: true
@@ -105,3 +115,6 @@ agents:
           defer: true
       - thread_worktree:  # from plugins/thread-worktree-plugin
           defer: true
+      # - chat_ui: { defer: true, enable_show_canvas: true, enable_canvas_libraries: true }
+      # - desktop: { defer: true }
+      # - report_publishing: { defer: true }

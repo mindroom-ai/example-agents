@@ -14,13 +14,14 @@ Public, sanitized example agent workspaces for [MindRoom](https://github.com/min
 
 - **One preloaded context file:** only `AGENTS.md` and a short `<200`-line `MEMORY.md` load on standard turns.
 - **Composable skills on demand:** built around [`baspowers`](https://github.com/basnijholt/baspowers) (`using-baspowers` loads the right workflow per task).
-- **Native cross-model subagents:** implements on one model and runs independent code reviews on two different model families via `run_subagent`.
+- **Staged review and cleanup:** native `run_subagent` handles implementation, a pre-gate, and independent review by two model families. A simplification scan checks larger PRs before scoring.
+- **Three-tier tool loading:** keep core tools eager, discover deferred tools with `tool_search`, and run heavy tools with `code_mode` (`defer: code_mode`).
 
 ## Agents
 
 | Agent | What it does | Workflow | Config |
 |---|---|---|---|
-| **[`dev-agent/`](dev-agent/)** | Autonomous software development agent with worktree isolation, cross-model review loops, PR triage, and PR scoring | [`baspowers`](https://github.com/basnijholt/baspowers) | [`config.yaml`](dev-agent/config.yaml) |
+| **[`dev-agent/`](dev-agent/)** | Software development agent with worktree isolation, staged review, simplification, and PR scoring | [`baspowers`](https://github.com/basnijholt/baspowers) | [`config.yaml`](dev-agent/config.yaml) |
 
 ## Workspace at a glance
 
@@ -44,9 +45,9 @@ dev-agent/
 |---|---|---|
 | [`AGENTS.md`](dev-agent/AGENTS.md) | Every standard turn (`context_files`) | Operating rules, delegation & review policy, reply style, hard rules |
 | [`MEMORY.md`](dev-agent/MEMORY.md) | Every standard turn (`memory_backend: file`) | Curated, low-churn lessons (`<200` lines) |
-| [`skills/`](dev-agent/skills/README.md) | On demand (`get_skill_instructions`) | Composable workflows (`baspowers`) and repo-specific runbooks |
+| [`skills/`](dev-agent/skills/README.md) | On demand (`skill(action="instructions", ...)`) | Composable workflows (`baspowers`) and repo-specific runbooks |
 | [`ARCHITECTURE.md`](dev-agent/ARCHITECTURE.md), [`TOOLS.md`](dev-agent/TOOLS.md) | On demand (`read_file`) | Stack map, service ports, CLI caveats |
-| [`memory/`](dev-agent/memory/README.md) | Auto-recalled matches + `memory` search | Per-thread status (`threads-YYYY-MM.md`) and deeper topic notes |
+| [`memory/`](dev-agent/memory/README.md) | Auto-recalled matches + `memory(action="search", ...)` | Per-thread status (`threads-YYYY-MM.md`) and deeper topic notes |
 
 ## Quick start
 
@@ -69,8 +70,10 @@ dev-agent/
 
 3. **Enable the agent:** merge `plugins:` and `agents:` from [`dev-agent/config.yaml`](dev-agent/config.yaml) into your MindRoom `config.yaml` (updating `access.users` with your Matrix user ID, plus `model` and `rooms`), then replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`.
 
+   Validate with `mindroom config validate --path <config-path>`. Use current plugin versions; legacy copies that import Agno are incompatible.
+
 > [!TIP]
-> Prefer manual approval gates at each workflow stage? Install [obra/superpowers](https://github.com/obra/superpowers) instead, update the opening line of `AGENTS.md`, and remove or replace the `baspowers`-only skill references (`consulting-cross-model`, `stopping-runaway-prs`, `scoring-pull-requests`).
+> Prefer manual approval gates at each workflow stage? Install [obra/superpowers](https://github.com/obra/superpowers) instead, update the opening line of `AGENTS.md`, and remove or replace the `baspowers`-only skill references (`consulting-cross-model`, `stopping-runaway-prs`, `scanning-for-simplifications`, `scoring-pull-requests`).
 
 <details>
 <summary><b>Why one context file instead of SOUL.md / IDENTITY.md?</b></summary>
