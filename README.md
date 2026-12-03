@@ -38,7 +38,7 @@ dev-agent/
 ├── skills/
 │   ├── README.md                # 🧩 On demand — install baspowers skills here
 │   └── developing-example-app/  #    Starter project-specific workspace skill
-└── .gitignore                   # Keeps local notes, worktrees, and runtime state untracked
+└── .gitignore                   # Keeps local memory notes & .mindroom/ untracked
 ```
 
 | Layer | When it loads | What belongs there |
