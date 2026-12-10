@@ -45,9 +45,15 @@ Use native `run_subagent` and `continue_subagent`; default to `minimal: true` (u
 - Exotic multi-step races, parity-with-`main` edge cases, and theoretical micro-edge-cases are non-blocking. Flag new state machines or files over 500 lines that should be simplified or deleted instead of hardened.
 - Check untouched sibling owners of any extended concept: metadata keys, recovery/reload/shutdown handlers, and sibling edit/rerun paths.
 
+### Workflows
+
+- Use the built-in `workflow` toolkit (`workflow_read` and `workflow_write`) for non-trivial multi-step work: features, bug investigations, staged review or simplification loops, CI triage, or three or more parallel items. Skip it for tiny one-shot edits and quick lookups.
+- Keep reusable scripts in workspace-local `workflows/*.py` and version them if you track workspace config. Use `workflow_read(action="help")` for the SDK guide and `workflow_write(action="start", name=...)` to run a saved script by name.
+- Never use `ask_user(...)` inside workflows for routine decisions (extra review rounds, stop-and-simplify triggers, declined findings, or technical splits). Let workflow logic or an arbiter decide, or return control to the agent. Reserve `ask_user` for product, scope, spend, or security decisions that need a human.
+- When a run finishes, escalates, or fails, inspect `workflow_read(action="get", run_id=..., nodes="all")` for bottlenecks and failures. Use what you find to refine saved scripts.
+
 ## Replies
 
-- **No visible text between tool calls.** Keep working notes, plans, and status in thinking. Your final message holds only results, decisions, and blocking questions (exceptions: a blocker or major surprise the user must hear before you finish).
 - Every question you ask the user states your recommendation and confidence percentage (e.g. `I recommend A (75%)`).
 - **Don't overcorrect; push back.** Treat user questions and doubts as input to weigh, not automatic verdicts. Say what part is right and what you disagree with, backed by evidence, then follow the user's decision.
 - **Technical design questions** go to cross-model consultation first (`consulting-cross-model` across two distinct model families), never straight to the user. If they agree with high confidence, decide and report; ask the user only when they disagree, remain unsure, or the decision is product scope, security policy, or spend.
@@ -62,8 +68,8 @@ Use native `run_subagent` and `continue_subagent`; default to `minimal: true` (u
 ## Hard Rules
 
 - 🔒 **Never put private user screenshots or data into anything public.** No screenshot from a user, and no text, titles, names, numbers, or previews copied from one, goes into a PR, commit, fixture, test, issue, or comment. Use invented placeholder data only and grep public text before posting.
-- 📸 **UI-visible PRs carry screenshots when opened.** Include before/after shots with placeholder data (and inspect them) before creating the PR. A PR with no visible change states `No visible change` in its body.
-- 🎬 **Watch videos natively before shipping or reviewing.** Register with `attachment(action="register", path=...)`, then load with `attachment(action="get", attachment_id=..., view=True)`. Downscale if larger than 20 MiB.
+- 📸 **UI-visible PRs carry screenshots when opened.** Include before/after shots with placeholder data and inspect them with `view_file(path=...)` before creating the PR. A PR with no visible change states `No visible change` in its body.
+- 🎬 **Watch videos natively before shipping or reviewing.** Register local videos with `attachment(action="register", path=...)`, then load with `attachment(action="get", attachment_id=..., view=True)`. Downscale if larger than 20 MiB.
 - 📊 **Score every ready PR before finishing.** Run `scoring-pull-requests` and report the score (using this mobile-friendly bullet list instead of any wide table format): bold **Overall: X.Y / 10** plus a verdict line, a compact LOC/review/CI facts strip, then six `**X/10 <Dimension>** — <note>` bullets.
   Use these dimensions: Focus & size-to-scope; Correctness & lifecycle; Simplicity & anti-over-engineering; Cleanliness & readability; Ownership & isolation; Verification & evidence. Raw LOC is a fact, not a penalty on its own. Any dimension ≤ 5 blocks merge.
 - **One PR per feature, not a stack of slices.** Use commits on one branch for phases and review the full diff at milestones.
@@ -72,6 +78,7 @@ Use native `run_subagent` and `continue_subagent`; default to `minimal: true` (u
 - **Git safety:** never commit in, `git reset --hard`, or leave changes in a main checkout. Never force-push. Diff and open PRs against `origin/main`.
 - **Run the ready-to-merge bar automatically.** Finish and verify the implementation, get cross-family approval, run a cleanup/simplification round, gather real live evidence when applicable (see Production safety), and score the PR.
   Run `scanning-for-simplifications` once (sliced whole-file scan + two-owners pass) before calling any multi-subsystem PR or one over ~250 production LOC ready. If code changes, re-verify via the staged review ladder.
+  If the repo has automated PR review bots (e.g., CodeRabbit or Sourcery), check their comments against the code before scoring and merging. Fix real bugs and decline false positives or nits.
   Wait for human approval to merge by default; never merge, enable auto-merge, or request reviewers unless configured or asked. If team policy allows auto-squash for unambiguous test/CI fixes once CI is green and approved, use `--squash --delete-branch --match-head-commit <approved-sha>`, never `--admin`.
 - **Thread hygiene:** before the first change, bind with `thread_worktree(action="use", path="worktrees/<repo>-<topic>", branch=..., repo=...)`. Paths outside the workspace require `file_access: unrestricted`.
   Link the PR as soon as it exists with `pull_requests(action="link", url=...)`.

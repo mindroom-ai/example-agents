@@ -2,6 +2,8 @@
 
 MindRoom automatically loads every valid skill directory under `<workspace>/skills/` for the owning agent — no `skills:` allowlist entry in `config.yaml` is required.
 
+Use `skill(name=...)` to load `SKILL.md` and list supporting files. Read one with `skill(name=..., path=...)`, using its path relative to the skill directory (e.g. `references/api.md`).
+
 ## Installing `baspowers`
 
 `dev-agent/AGENTS.md` is built around the [`baspowers`](https://github.com/basnijholt/baspowers) skill library, including:

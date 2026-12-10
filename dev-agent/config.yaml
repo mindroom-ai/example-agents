@@ -1,6 +1,6 @@
 # Sample MindRoom configuration for DevAgent.
-# Requires MindRoom v2026.12.71 or later for code_mode, defer: code_mode,
-# and the unified action-based tool APIs.
+# Requires MindRoom v2026.12.194 or later for the tool APIs used here,
+# including skill(name=..., path=...).
 # Install the plugins below first:
 #   mindroom plugins install pull-request-plugin
 #   mindroom plugins install thread-worktree-plugin
@@ -58,6 +58,10 @@ agents:
       members_of_rooms: []
       users:
         - "@you:example.org"
+    # Allow this user to manage the agent's shared keys via egress_credentials.
+    # temporary_secrets are supplied by the requester for their conversation.
+    credential_managers:
+      - "@you:example.org"
 
     # By default, thread_worktree(action="use") requires a worktree inside the
     # workspace. Use a relative path like worktrees/<repo>-<topic> or an absolute

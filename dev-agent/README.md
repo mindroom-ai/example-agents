@@ -43,7 +43,7 @@ flowchart TD
 
 ## Quick start
 
-This template requires MindRoom `v2026.12.71` or later for `code_mode`, `defer: code_mode`, and the unified action-based tool APIs.
+This template requires MindRoom `v2026.12.194` or later for the tool APIs used here, including `skill(name=..., path=...)`.
 
 The commands below use MindRoom's auto-detected config. For a non-default config file, pass `--path <config-path>` with the same path to every `mindroom` command below.
 
@@ -66,7 +66,7 @@ The commands below use MindRoom's auto-detected config. For a non-default config
 
    If the plugins are already installed, run `mindroom plugins update pull-request-plugin` and `mindroom plugins update thread-worktree-plugin` instead of reinstalling them.
 
-3. **Wire it up:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`config.yaml`](config.yaml) into your MindRoom `config.yaml`. Set `access.users` to your Matrix user ID, adjust `model` and `rooms`, and replace `<project-name>` in `role`.
+3. **Wire it up:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`config.yaml`](config.yaml) into your MindRoom `config.yaml`. Set `access.users` and `credential_managers` to your Matrix user ID, adjust `model` and `rooms`, and replace `<project-name>` in `role`.
 
    Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`. Map every model role in `AGENTS.md` (`<planner-model>`, `<implementer-model>`, `<pregate-reviewer>`, `<reviewer-a>`, `<reviewer-b>`, `<fast-model>`) to an alias defined under top-level `models:`; otherwise delegation fails with unknown-model errors. Pick Stage 2 reviewers from two distinct model families, neither using the implementer's model.
 
@@ -76,6 +76,7 @@ The commands below use MindRoom's auto-detected config. For a non-default config
 <summary><b>Key behaviors built into AGENTS.md</b></summary>
 
 - **Minimal always-loaded prompt:** only `AGENTS.md` and `MEMORY.md` preload on standard turns. Minimal-mode subagents (`run_subagent(..., minimal=true)`) skip preloaded files and receive explicit constraints via the task brief or `minimal_instructions`.
+- **Durable workflows:** use the [built-in workflow toolkit](AGENTS.md#workflows) for multi-step tasks and save reusable scripts in `workflows/*.py`.
 - **Staged review:** a fresh pre-gate must approve the full diff before two independent model families review in parallel. After fixes, continue the original reviewers first, then run the required blind full-diff checks (pre-gate, then second family).
 - **Anti-bloat triage & cap:** distinguishes real bugs/regressions from contrived edge cases (declined in a 1-line PR note), and triggers `stopping-runaway-prs` after 2 consecutive rounds with new Majors or 3 rounds total.
 - **Cleanup and ready checks:** run `scanning-for-simplifications` for larger or multi-subsystem PRs, gather throwaway live evidence when applicable, and report a mobile-friendly PR scorecard before calling the PR ready.
