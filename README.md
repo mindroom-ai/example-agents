@@ -14,6 +14,7 @@ Public, sanitized example agent workspaces for [MindRoom](https://github.com/min
 
 - **One preloaded context file:** only `AGENTS.md` and a short `<200`-line `MEMORY.md` load on standard turns.
 - **Composable skills on demand:** built around [`baspowers`](https://github.com/basnijholt/baspowers) (`using-baspowers` loads the right workflow per task).
+- **Durable workflows:** use MindRoom's [built-in workflow toolkit](dev-agent/AGENTS.md#workflows) for multi-step work and keep reusable scripts in `workflows/*.py`.
 - **Staged review and cleanup:** native `run_subagent` handles implementation, a pre-gate, and independent review by two model families. A simplification scan checks larger PRs before scoring.
 - **Three-tier tool loading:** keep core tools eager and run heavy tools through `code_mode` (`defer: code_mode`). With `defer: true`, tool schemas stay out of prompts until discovered via provider-native tool search on supported Claude/GPT routes or MindRoom's `tool_search` on other models.
 
@@ -45,13 +46,13 @@ dev-agent/
 |---|---|---|
 | [`AGENTS.md`](dev-agent/AGENTS.md) | Every standard turn (`context_files`) | Operating rules, delegation & review policy, reply style, hard rules |
 | [`MEMORY.md`](dev-agent/MEMORY.md) | Every standard turn (`memory_backend: file`) | Curated, low-churn lessons (`<200` lines) |
-| [`skills/`](dev-agent/skills/README.md) | On demand (`skill(action="instructions", ...)`) | Composable workflows (`baspowers`) and repo-specific runbooks |
+| [`skills/`](dev-agent/skills/README.md) | On demand (`skill(name=...)`, or `skill(name=..., path=...)` for supporting files) | Composable workflows (`baspowers`) and repo-specific runbooks |
 | [`ARCHITECTURE.md`](dev-agent/ARCHITECTURE.md), [`TOOLS.md`](dev-agent/TOOLS.md) | On demand (`read_file`) | Stack map, service ports, CLI caveats |
 | [`memory/`](dev-agent/memory/README.md) | Auto-recalled matches + `memory(action="search", ...)` | Per-thread status (`threads-YYYY-MM.md`) and deeper topic notes |
 
 ## Quick start
 
-This template requires MindRoom `v2026.12.71` or later for `code_mode`, `defer: code_mode`, and the unified action-based tool APIs.
+This template requires MindRoom `v2026.12.194` or later for the tool APIs used here, including `skill(name=..., path=...)`.
 
 The commands below use MindRoom's auto-detected config. For a non-default config file, pass `--path <config-path>` with the same path to every `mindroom` command below.
 
@@ -74,7 +75,7 @@ The commands below use MindRoom's auto-detected config. For a non-default config
 
    If the plugins are already installed, run `mindroom plugins update pull-request-plugin` and `mindroom plugins update thread-worktree-plugin` instead of reinstalling them.
 
-3. **Enable the agent:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`dev-agent/config.yaml`](dev-agent/config.yaml) into your MindRoom `config.yaml`. Set `access.users` to your Matrix user ID, adjust `model` and `rooms`, and replace `<project-name>` in `role`.
+3. **Enable the agent:** `mindroom plugins install` prints a snippet but does not edit your config. Merge both `plugins:` and `agents.dev` from [`dev-agent/config.yaml`](dev-agent/config.yaml) into your MindRoom `config.yaml`. Set `access.users` and `credential_managers` to your Matrix user ID, adjust `model` and `rooms`, and replace `<project-name>` in `role`.
 
    Replace `<placeholders>` in `AGENTS.md`, `ARCHITECTURE.md`, `TOOLS.md`, and `skills/developing-example-app/SKILL.md`. Map every model role in `AGENTS.md` (`<planner-model>`, `<implementer-model>`, `<pregate-reviewer>`, `<reviewer-a>`, `<reviewer-b>`, `<fast-model>`) to an alias defined under top-level `models:`; otherwise delegation fails with unknown-model errors. Pick Stage 2 reviewers from two distinct model families, neither using the implementer's model.
 

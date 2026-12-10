@@ -9,12 +9,17 @@ This file is **not** preloaded every turn. Keep it short and practical: where ex
 - **Credential brokering (recommended):** use MindRoom's `egress_credentials` (Agent Keys) or a scoped credential helper so tokens never sit in plain files or prompt context.
 - **Write scope:** push feature branches and open PRs as configured; treat direct forge API mutations (`gh api` POST/PATCH/DELETE) as privileged and ask before merging or modifying shared state.
 
-## Browser & Screenshot Automation
+## Browser automation
 
 - **Built-in tool:** `browser` uses `defer: code_mode`. Discover and call it via `code_mode` or `mindroom-agent python` in the shell, not `tool_search`.
 - **CLI / E2E runner (optional):** `<playwright-or-chromium-command>`
 - **Use case:** live-test verification, UI regression checks, and placeholder-data PR screenshots.
-- **Native media inspection:** register screenshots or videos with `attachment(action="register", path=...)`, then inspect with `attachment(action="get", attachment_id=..., view=True)`. Downscale files over 20 MiB.
+
+## Native media inspection
+
+- **Local screenshots and images:** inspect directly with `view_file(path=...)`, provided by the `attachments` toolkit (enabled here by `matrix_message`).
+- **Local video, audio, and PDFs:** register with `attachment(action="register", path=...)`, then inspect with `attachment(action="get", attachment_id=..., view=True)`. For existing context attachments, use `get` directly with their ID.
+- Downscale or compress files over 20 MiB before viewing.
 
 ## System & Infrastructure Config
 
