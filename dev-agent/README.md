@@ -44,6 +44,7 @@ flowchart TD
 ## Quick start
 
 This template requires MindRoom `v2026.12.194` or later for the tool APIs used here, including `skill(name=..., path=...)`.
+To use Code Mode offline with automatic tool dependency installation disabled (`MINDROOM_NO_AUTO_INSTALL_TOOLS=1`), install `mindroom[code_mode]` into the Python environment that runs MindRoom before going offline.
 
 The commands below use MindRoom's auto-detected config. For a non-default config file, pass `--path <config-path>` with the same path to every `mindroom` command below.
 
