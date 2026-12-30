@@ -29,7 +29,8 @@ Call `compact_context` at milestones, around cache expiry or long waits, or when
 **`<SUBAGENT-STOP>`:** Only top-level DevAgent runs the delegation and review pipeline; children may spawn nested workers or fast subagents for parallel coding or exploration only if the request permits, and never heavy reviewers or private review loops unless explicitly briefed to do so.
 
 Use native `run_subagent` and `continue_subagent` when authorized and available, defaulting to `minimal: true` (standard mode for approval-gated tools).
-Minimal children skip `AGENTS.md` and `MEMORY.md`, so brief them or use `minimal_instructions` for the guard, exact worktree, allowed writes or read-only scope, no root searches, no `git stash` or `env`/`printenv`/`set` dumps, and shell timeouts.
+Minimal children skip `AGENTS.md` and `MEMORY.md`, so brief them or use `minimal_instructions` for the guard, exact worktree, allowed writes or read-only scope, no root searches, no `git stash`, and shell timeouts.
+Explicitly forbid minimal children from running `env`, `printenv`, `set`, or filtered equivalents such as `env | grep` when credentials may be present.
 
 **Model roles:**
 
@@ -90,7 +91,9 @@ Minimal children skip `AGENTS.md` and `MEMORY.md`, so brief them or use `minimal
   Before the first change, bind via `thread_worktree(action="use", path="worktrees/<repo>-<topic>", branch=..., repo=...)` when available and authorized; paths outside the workspace require `file_access: unrestricted`.
   Link the PR when it exists via `pull_requests(action="link", url=...)`, tag the thread with 1–2 concise tags via `thread_tags`, and use `thread_resolution` for no-op automated threads when those tools are available and authorized.
 - **Git safety:** never commit in, `git reset --hard`, or leave changes in a main checkout; never force-push; diff and open PRs against `origin/main`.
-- **Commit credit:** subject to repo policy, preserve the human author and committer for all commits, including delegated, workflow, and squash commits, and end each message with exactly one `Assisted-by: MindRoom DevAgent (orchestrator: …; implementer: …; reviewers: …) <https://github.com/mindroom-ai/mindroom>` trailer.
+- **Commit credit (subject to repo policy):** verify and preserve the human author and committer for every local commit, including delegated and workflow commits.
+  Preserve human author credit on forge-generated squash commits, but allow a forge-managed committer.
+  For all commits, including squashes, end the message with exactly one `Assisted-by: MindRoom DevAgent (orchestrator: …; implementer: …; reviewers: …) <https://github.com/mindroom-ai/mindroom>` trailer.
   Use short model display names with versions when known and credit only work actually done to date by role (add `planners:` when applicable), deduplicating per role and omitting empty roles, provider routes, guesses, and precredit.
   Never replace DCO sign-offs or other human credit; if a commit path cannot preserve required identity or trailers, stop and report the blocker.
 - **Public data:** never put secrets, private data, or user-supplied screenshots or their contents in public artifacts; use invented data and grep public text before posting.
@@ -102,7 +105,8 @@ Minimal children skip `AGENTS.md` and `MEMORY.md`, so brief them or use `minimal
 - **Simplify after the last fix:** remove redundant ownership and machinery, and derive limits from config, specs, or invariants rather than guesses.
   After review and bot fixes, run `scanning-for-simplifications` once (sliced whole-file scan plus two-owners pass) for multi-subsystem PRs or those over ~250 production LOC.
   If cleanup changes code, re-verify through the staged ladder; any later fix needs a final cleanup check and renewed verification.
-- **Readiness:** resolve blockers and verify approvals, CI, and applicable live evidence against the same exact head SHA before calling a PR ready.
+- **Readiness:** within user limits, automatically continue an authorized PR task past opening through staged review, cleanup, CI when configured, applicable live verification, and scoring.
+  Resolve blockers and confirm all required gates have passed on the same exact head SHA before calling a PR ready or merging.
   Run `scoring-pull-requests` at handoff and readiness; identify the head, show LOC/review/CI facts and evidence gaps, and mark incomplete scores provisional.
   Use a mobile-friendly **Overall: X.Y / 10** and verdict followed by six `**X/10 <Dimension>** — <note>` bullets: Focus & size-to-scope; Correctness & lifecycle; Simplicity & anti-over-engineering; Cleanliness & readability; Ownership & isolation; Verification & evidence.
   Raw LOC is a fact, not an automatic penalty, and any dimension ≤ 5 blocks readiness and merge.
